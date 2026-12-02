@@ -1,0 +1,9 @@
+demo.png
+size:600,600
+filter:Linear,Linear
+ring
+bounds:0,0,400,400
+dot
+bounds:404,0,64,64
+play
+bounds:404,68,128,128
