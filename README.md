@@ -4,6 +4,8 @@
 
 **Turn Spine animations into transparent PNG frame sequences — on Windows, with no install.**
 
+[![build](https://github.com/nEvEpEdia/spine-to-frames/actions/workflows/build.yml/badge.svg)](https://github.com/nEvEpEdia/spine-to-frames/actions/workflows/build.yml)
+[![release](https://img.shields.io/github/v/release/nEvEpEdia/spine-to-frames?color=2ea44f&label=release)](https://github.com/nEvEpEdia/spine-to-frames/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078d4)](#requirements)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 [![Spine Runtime](https://img.shields.io/badge/spine%20runtime-3.8%20%7C%204.0%20%7C%204.1%20%7C%204.2%20%7C%204.3-8a63d2)](#supported-spine-versions)
@@ -70,6 +72,9 @@ exported `.json` + `.atlas` + `.png` bundle.
 
 Nothing is installed and nothing is sent anywhere: the launcher serves the UI
 from `127.0.0.1` on a random port and only your browser talks to it.
+
+No Spine export at hand? [`samples/demo`](samples/demo) is a tiny MIT-licensed
+rig (3 animations, one atlas page) you can drop into the window to try the tool.
 
 ## Usage
 
@@ -149,7 +154,7 @@ You need nothing but Windows: the build uses the C# compiler that ships with the
 .NET Framework, invoked by `build.ps1`.
 
 ```powershell
-git clone https://github.com/<owner>/spine-to-frames.git
+git clone https://github.com/nEvEpEdia/spine-to-frames.git
 cd spine-to-frames
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
@@ -194,6 +199,7 @@ folder behind.
 src/launcher/Launcher.cs   local HTTP host, file API, native pickers
 src/web/                   UI: index.html, app.js, renderer.js, style.css
 src/web/runtime/           Spine Runtimes 3.8 – 4.3 with their licenses
+samples/demo/              tiny MIT-licensed rig for testing and screenshots
 build.ps1                  one-command portable build
 docs/                      changelog, portable readme, screenshots
 .github/workflows/build.yml CI build + release on tags

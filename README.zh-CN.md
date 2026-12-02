@@ -4,6 +4,8 @@
 
 **把 Spine 动画导出成透明 PNG 序列帧，Windows 上解压即用。**
 
+[![build](https://github.com/nEvEpEdia/spine-to-frames/actions/workflows/build.yml/badge.svg)](https://github.com/nEvEpEdia/spine-to-frames/actions/workflows/build.yml)
+[![release](https://img.shields.io/github/v/release/nEvEpEdia/spine-to-frames?color=2ea44f&label=release)](https://github.com/nEvEpEdia/spine-to-frames/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078d4)](#运行要求)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 [![Spine Runtime](https://img.shields.io/badge/spine%20runtime-3.8%20%7C%204.0%20%7C%204.1%20%7C%204.2%20%7C%204.3-8a63d2)](#支持的-spine-版本)
@@ -65,6 +67,9 @@ Spine 编辑器本身能导出序列帧，但每台机器都要装授权版，�
 
 不写注册表、不装服务、不向外发数据：启动器只在 `127.0.0.1` 的随机端口上
 提供界面，只有你的浏览器会连它。
+
+手边没有 Spine 素材也可以先试：把 [`samples/demo`](samples/demo) 拖进窗口，
+那是一个 MIT 许可的迷你示例（3 段动画、一张图集）。
 
 ## 使用流程
 
@@ -137,7 +142,7 @@ outputs/
 只需要 Windows：`build.ps1` 调用系统自带的 C# 编译器，不装 SDK。
 
 ```powershell
-git clone https://github.com/<owner>/spine-to-frames.git
+git clone https://github.com/nEvEpEdia/spine-to-frames.git
 cd spine-to-frames
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
@@ -181,6 +186,7 @@ flowchart LR
 src/launcher/Launcher.cs   本地 HTTP 服务、文件接口、原生对话框
 src/web/                   界面：index.html、app.js、renderer.js、style.css
 src/web/runtime/           Spine Runtime 3.8 – 4.3 及其许可
+samples/demo/              用于测试与截图的 MIT 迷你示例
 build.ps1                  一条命令完成便携版构建
 docs/                      更新日志、便携版说明、截图
 .github/workflows/build.yml CI 构建，打标签时发布
