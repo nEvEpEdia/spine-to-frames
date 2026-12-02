@@ -16,7 +16,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Compile launcher and pack
         shell: pwsh
@@ -42,8 +42,51 @@ jobs:
           Write-Host "archive OK: $($zip.Name) ($([math]::Round($zip.Length / 1MB, 2)) MB)"
           Get-ChildItem dist/SpineToFrames | Select-Object Name, Length
 
+      - name: Smoke test the launcher
+        shell: pwsh
+        run: |
+          $exe = Join-Path $PWD 'dist\SpineToFrames\SpineToFrames.exe'
+          $log = Join-Path $PWD 'launcher.log'
+          $process = Start-Process -FilePath $exe -PassThru -WindowStyle Hidden `
+            -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+
+          $url = $null
+          for ($i = 0; $i -lt 60; $i++) {
+            Start-Sleep -Milliseconds 250
+            if (Test-Path $log) {
+              $match = Select-String -Path $log -Pattern 'http://127\.0\.0\.1:\d+/' | Select-Object -First 1
+              if ($match) { $url = $match.Matches[0].Value; break }
+            }
+            if ($process.HasExited) { break }
+          }
+          if (-not $url) {
+            Get-Content $log -Raw
+            Get-Content "$log.err" -Raw
+            throw 'launcher did not report a listening URL'
+          }
+          Write-Host "launcher up at $url"
+
+          $index = Invoke-WebRequest -Uri $url -UseBasicParsing -SkipHttpErrorCheck
+          if ($index.StatusCode -ne 200) { throw "index returned $($index.StatusCode)" }
+          $token = [regex]::Match($index.Content, 'spine-token" content="([0-9a-f]{32})"').Groups[1].Value
+          if (-not $token) { throw 'per-run token was not injected into index.html' }
+
+          $asset = Invoke-WebRequest -Uri "$($url)app.js" -UseBasicParsing -SkipHttpErrorCheck
+          if ($asset.StatusCode -ne 200 -or $asset.RawContentLength -lt 5000) { throw 'app.js was not served' }
+          $runtime = Invoke-WebRequest -Uri "$($url)runtime/4.3.js" -UseBasicParsing -SkipHttpErrorCheck
+          if ($runtime.StatusCode -ne 200) { throw 'runtime was not served' }
+
+          $denied = Invoke-WebRequest -Uri "$($url)api/finish?id=x" -UseBasicParsing -SkipHttpErrorCheck
+          if ($denied.StatusCode -ne 403) { throw "api accepted a request without a token ($($denied.StatusCode))" }
+          $allowed = Invoke-WebRequest -Uri "$($url)api/finish?id=x" -UseBasicParsing -SkipHttpErrorCheck `
+            -Headers @{ 'X-Spine-Token' = $token }
+          if ($allowed.StatusCode -ne 404) { throw "api rejected a valid token ($($allowed.StatusCode))" }
+
+          Write-Host 'launcher smoke test passed'
+          Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: SpineToFrames-Portable
           path: dist/*.zip
