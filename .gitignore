@@ -1,0 +1,23 @@
+# build output
+dist/
+*.zip
+!docs/**/*.zip
+
+# export output
+outputs/
+.spinetoframes-*
+
+# editor / os
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# node tooling used only for local screenshots
+node_modules/
+package-lock.json
+.tmp_extract/
