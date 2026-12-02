@@ -1,0 +1,27 @@
+name: Feature request
+description: 提出一个功能建议 / Suggest an idea
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 遇到的问题
+      description: 现在的流程哪里不顺手？
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的做法
+      description: 你希望工具怎么表现？如果有其他工具的做法可以参考，也写在这里。
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 备选方案
+      description: 你考虑过的其他做法，或现在如何绕过
+    validations:
+      required: false

@@ -1,0 +1,68 @@
+name: Bug report
+description: 报告一个可以复现的问题 / Report something that does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请尽量提供可复现的最小信息。涉及素材文件时，说明结构即可，不必上传商业资源。
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题现象
+      description: 发生了什么？期望的结果是什么？
+      placeholder: 导出 3.8 版本的工程时，第 120 帧开始整帧变成全透明…
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 SpineToFrames.exe
+        2. 导入 xxx.json + xxx.atlas.txt
+        3. 勾选 idle，30 FPS，100%
+        4. 点击导出
+    validations:
+      required: true
+
+  - type: input
+    id: spine-version
+    attributes:
+      label: 素材的 Spine 版本
+      placeholder: 4.2 / 3.8 / 不确定
+    validations:
+      required: true
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: 运行环境
+      options:
+        - Windows 11 + Edge
+        - Windows 11 + Chrome
+        - Windows 10 + Edge
+        - Windows 10 + Chrome
+        - 其他（请补充在下方）
+    validations:
+      required: true
+
+  - type: input
+    id: tool-version
+    attributes:
+      label: 工具版本
+      description: 压缩包文件名或 Release 版本号
+      placeholder: v1.3.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 控制台输出或截图
+      description: 启动器窗口里的报错、浏览器控制台信息，或界面截图
+      render: shell
+    validations:
+      required: false
