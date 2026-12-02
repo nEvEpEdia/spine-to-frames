@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="spine-token" content="{{TOKEN}}">
+  <title>Spine → Frames</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="/" aria-label="Spine to Frames 首页">
+      <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path d="m10 8 6 4-6 4z"/></svg></span>
+      Spine <span class="brand-arrow">→</span> Frames
+    </a>
+    <button id="open-output" class="button secondary compact" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5h6l2 2h10v12H3z"/></svg> 输出文件夹
+    </button>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Spine 序列帧导出</h1>
+      <p>导入 Spine 动画，预览并导出透明 PNG 序列帧。</p>
+    </div>
+    <div class="workspace">
+      <section class="panel stage" aria-labelledby="preview-title">
+        <div class="panel-head">
+          <h2 id="preview-title">动画预览</h2>
+          <span id="project-name" class="project-name"></span>
+          <button id="return-home" class="button secondary compact" type="button" hidden>返回主界面</button>
+        </div>
+        <div id="drop-zone" class="viewport">
+          <div id="empty-state" class="empty-state">
+            <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 21v5h18v-5M16 21V6m-6 6 6-6 6 6"/></svg></span>
+            <h3>拖入 Spine 素材</h3>
+            <p>拖入总目录自动查找工程，或拖入一套 Spine 素材</p>
+            <div class="actions">
+              <button id="empty-folder" class="button primary" type="button">选择文件夹</button>
+              <button id="empty-pick" class="button secondary" type="button">选择骨骼数据</button>
+            </div>
+          </div>
+          <div id="canvas-host" class="canvas-host" hidden></div>
+        </div>
+        <div class="transport">
+          <button id="play" class="button icon-button" type="button" aria-label="播放" disabled>▶</button>
+          <input id="timeline" type="range" min="0" max="0" value="0" aria-label="预览时间轴" disabled>
+          <output id="time">0.00 / 0.00 s</output>
+        </div>
+      </section>
+      <aside class="panel settings" aria-labelledby="settings-title">
+        <div class="panel-head"><h2 id="settings-title">导出设置</h2></div>
+        <div class="settings-body">
+          <div class="section source">
+            <div class="section-title">
+              <h3>素材</h3>
+              <div class="actions">
+                <button id="pick-folder" type="button" class="text-button">选择文件夹</button>
+                <button id="pick" type="button" class="text-button">选择 .json / .bytes</button>
+              </div>
+            </div>
+            <input id="folder-input" type="file" webkitdirectory multiple hidden>
+            <p id="source-name" class="file-name">尚未导入</p>
+            <div id="atlas-row" class="atlas-row" hidden>
+              <span id="atlas-name" class="file-name"></span>
+              <button id="pick-atlas" type="button" class="text-button">选择 Atlas</button>
+            </div>
+            <label id="variant-row" class="field skin" hidden>骨骼数据文件
+              <select id="variant"></select>
+            </label>
+          </div>
+          <div id="projects-section" class="section" hidden>
+            <div class="section-title"><h3>工程 <span id="project-count"></span></h3></div>
+            <div id="projects" class="projects"></div>
+          </div>
+          <div class="section">
+            <div class="section-title"><h3>导出动画 <span id="animation-count"></span></h3><button id="select-all" class="text-button" type="button" disabled>全选</button></div>
+            <div id="animations" class="animations"><p class="placeholder">导入后显示动画列表</p></div>
+            <label id="skin-row" class="field skin" hidden>预览与导出皮肤
+              <select id="skin"><option value="">默认设置</option></select>
+            </label>
+          </div>
+          <div class="section export-options">
+            <label class="field">帧率
+              <span class="input-unit"><input id="fps" type="number" min="1" max="120" step="1"><span>FPS</span></span>
+            </label>
+            <div id="fps-presets" class="presets" role="group" aria-label="帧率快捷选项">
+              <button class="button secondary compact" type="button" data-value="12" aria-pressed="false">12 FPS</button>
+              <button class="button secondary compact" type="button" data-value="15" aria-pressed="false">15 FPS</button>
+              <button class="button secondary compact" type="button" data-value="24" aria-pressed="false">24 FPS</button>
+              <button class="button secondary compact" type="button" data-value="30" aria-pressed="true">30 FPS</button>
+              <button class="button secondary compact" type="button" data-value="60" aria-pressed="false">60 FPS</button>
+            </div>
+            <label class="field">导出分辨率
+              <span class="input-unit"><input id="scale" type="number" min="1" max="400" step="1"><span>%</span></span>
+            </label>
+            <div id="scale-presets" class="presets" role="group" aria-label="导出分辨率快捷选项">
+              <button class="button secondary compact" type="button" data-value="50" aria-pressed="false">50%</button>
+              <button class="button secondary compact" type="button" data-value="75" aria-pressed="false">75%</button>
+              <button class="button secondary compact" type="button" data-value="100" aria-pressed="true">100%</button>
+              <button class="button secondary compact" type="button" data-value="150" aria-pressed="false">150%</button>
+              <button class="button secondary compact" type="button" data-value="200" aria-pressed="false">200%</button>
+            </div>
+          </div>
+          <details class="section advanced-options">
+            <summary>高级选项</summary>
+            <div class="advanced-fields">
+              <div>
+                <label class="field">Spine 版本
+                  <select id="version" aria-describedby="version-note">
+                    <option value="auto">自动识别</option>
+                    <option value="3.8">3.8</option>
+                    <option value="4.0">4.0</option>
+                    <option value="4.1">4.1</option>
+                    <option value="4.2">4.2</option>
+                    <option value="4.3">4.3</option>
+                  </select>
+                </label>
+                <p id="version-note" class="field-note">支持 3.8、4.0、4.1、4.2、4.3</p>
+              </div>
+              <label class="field">图集透明度（Alpha）
+                <select id="alpha">
+                  <option value="auto">自动（读取 Atlas）</option>
+                  <option value="straight">普通 Alpha</option>
+                  <option value="pma">预乘 Alpha</option>
+                </select>
+              </label>
+            </div>
+          </details>
+        </div>
+        <div class="settings-footer">
+          <fieldset class="export-location">
+            <legend>保存位置</legend>
+            <div class="location-choices">
+              <label><input id="output-default" type="radio" name="output-location" checked> 默认（outputs）</label>
+              <label><input id="output-custom" type="radio" name="output-location"> 自定义</label>
+            </div>
+            <div id="custom-location" class="custom-location" hidden>
+              <span id="output-path" class="file-name"></span>
+              <button id="pick-output" class="text-button" type="button">选择文件夹</button>
+            </div>
+          </fieldset>
+          <div id="summary" class="summary">PNG · 透明背景</div>
+          <progress id="progress" value="0" max="1" hidden></progress>
+          <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+          <div class="actions">
+            <button id="export" class="button primary export" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></svg> 导出 PNG 序列帧
+            </button>
+            <button id="export-batch" class="button secondary export" type="button" hidden>批量导出</button>
+            <button id="cancel" class="button secondary" type="button" hidden>取消</button>
+            <button id="open-project" class="button secondary" type="button" hidden>打开本次导出</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
