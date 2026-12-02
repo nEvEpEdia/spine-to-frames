@@ -171,19 +171,15 @@ publishes the archive automatically when a `v*` tag is pushed.
 
 ```mermaid
 flowchart LR
-  subgraph local["your machine"]
-    exe["SpineToFrames.exe<br/>TcpListener on 127.0.0.1"]
-    ui["Browser UI<br/>HTML + ES modules"]
-    rt["Spine Runtime<br/>WebGL canvas"]
-    out[("outputs/&lt;project&gt;<br/>&lt;animation&gt;/*.png")]
-  end
+  exe["SpineToFrames.exe<br/>TcpListener on 127.0.0.1"]
+  ui["Browser UI"]
+  rt["Spine Runtime<br/>WebGL"]
+  out[("outputs/&lt;project&gt;<br/>&lt;animation&gt;/*.png")]
 
-  exe -- "serves UI + per-run token" --> ui
-  ui -- "GET /api/asset" --> exe
-  ui -- "renders each frame" --> rt
-  rt -- "canvas.toBlob('image/png')" --> ui
-  ui -- "POST /api/frame" --> exe
-  exe -- "temp tree, renamed on finish" --> out
+  exe <-->|"serves UI + token<br/>asset reads"| ui
+  ui <-->|"render frame / toBlob"| rt
+  ui -->|"POST /api/frame"| exe
+  exe -->|"temp tree, renamed on finish"| out
 ```
 
 The launcher is deliberately tiny: a hand-rolled HTTP/1.1 server over a

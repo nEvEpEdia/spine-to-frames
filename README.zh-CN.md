@@ -159,19 +159,15 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 
 ```mermaid
 flowchart LR
-  subgraph local["本机"]
-    exe["SpineToFrames.exe<br/>TcpListener 监听 127.0.0.1"]
-    ui["浏览器界面<br/>HTML + ES Module"]
-    rt["Spine Runtime<br/>WebGL 画布"]
-    out[("outputs/&lt;工程&gt;<br/>&lt;动画&gt;/*.png")]
-  end
+  exe["SpineToFrames.exe<br/>TcpListener 监听 127.0.0.1"]
+  ui["浏览器界面"]
+  rt["Spine Runtime<br/>WebGL"]
+  out[("outputs/&lt;工程&gt;<br/>&lt;动画&gt;/*.png")]
 
-  exe -- "提供界面 + 每次运行随机令牌" --> ui
-  ui -- "GET /api/asset" --> exe
-  ui -- "逐帧渲染" --> rt
-  rt -- "canvas.toBlob('image/png')" --> ui
-  ui -- "POST /api/frame" --> exe
-  exe -- "先写临时目录，完成时改名" --> out
+  exe <-->|"提供界面 + 令牌<br/>读取素材"| ui
+  ui <-->|"逐帧渲染 / 编码"| rt
+  ui -->|"POST /api/frame"| exe
+  exe -->|"先写临时目录，完成时改名"| out
 ```
 
 启动器刻意做得很小：基于 `TcpListener` 手写的 HTTP/1.1 服务（不用
