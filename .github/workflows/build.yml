@@ -1,0 +1,58 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  portable:
+    name: Build portable package
+    runs-on: windows-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Compile launcher and pack
+        shell: pwsh
+        run: ./build.ps1
+
+      - name: Smoke test the archive
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem dist/*.zip | Select-Object -First 1
+          if (-not $zip) { throw 'build.ps1 did not produce an archive' }
+          $entries = [IO.Compression.ZipFile]::OpenRead($zip.FullName).Entries.FullName
+          $required = @(
+            'SpineToFrames/SpineToFrames.exe',
+            'SpineToFrames/web/index.html',
+            'SpineToFrames/web/app.js',
+            'SpineToFrames/web/runtime/4.3.js',
+            'SpineToFrames/LICENSE',
+            'SpineToFrames/THIRD-PARTY-NOTICES.md'
+          )
+          foreach ($name in $required) {
+            if ($entries -notcontains $name) { throw "archive is missing $name" }
+          }
+          Write-Host "archive OK: $($zip.Name) ($([math]::Round($zip.Length / 1MB, 2)) MB)"
+          Get-ChildItem dist/SpineToFrames | Select-Object Name, Length
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpineToFrames-Portable
+          path: dist/*.zip
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
+          fail_on_unmatched_files: true
